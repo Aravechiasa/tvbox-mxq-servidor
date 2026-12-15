@@ -120,9 +120,9 @@ Pacotes travados deixam de receber correções. Para liberar no futuro, use `sud
 
 ## 7. Preparar o HD externo
 
-> O projeto foi validado com um **pendrive** de teste. Os passos com HD são os mesmos, mas **ainda não foram testados** nesta box.
+> Testado com um **Seagate Expansion Portable de 1 TB** (2,5", USB) alimentado pela própria box: uma cópia de cerca de 3 GB terminou sem erros no disco, com o SHA256 conferindo. Testes mais longos ainda não foram feitos.
 
-**Alimentação:** a porta USB da box pode não dar conta de um HD. Prefira um HD com fonte própria, ou um HD de 2,5" ligado a um hub USB alimentado.
+**Alimentação:** nos nossos testes a box alimentou o HD de 2,5", mas isso depende do disco e da fonte. Se houver estalos, desconexões ou reinícios, use um HD com fonte própria ou um hub USB alimentado.
 
 Desligue a box, conecte somente o HD, ligue e identifique o disco:
 
@@ -240,11 +240,52 @@ Teste também:
 - acesso pelo celular usando dados móveis;
 - se a box liga sozinha ao voltar a energia (`sudo poweroff`, tire e recoloque a fonte).
 
+## 11. Atualizações de segurança automáticas
+
+Com o kernel travado (passo 6), instale e ative:
+
+```bash
+apt-mark showhold
+sudo apt update && sudo apt install -y unattended-upgrades
+printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' | sudo tee /etc/apt/apt.conf.d/20auto-upgrades
+sudo unattended-upgrade --dry-run --debug 2>&1 | tail -n 20
+systemctl list-timers 'apt-daily*' --no-pager
+```
+
+Cobrem os pacotes do Debian. Os pacotes do Armbian e o Tailscale ficam de fora, e a box não reinicia sozinha.
+
+## 12. Painel do servidor
+
+O arquivo [`painel.py`](painel.py) cria uma página, somente leitura, com temperatura, processador, memória, discos, serviços, rede e pacotes travados. No computador, dentro da pasta onde baixou o arquivo:
+
+```powershell
+scp painel.py SEU_USUARIO@IP_DA_BOX:
+```
+
+Na box:
+
+```bash
+sudo python3 painel.py --instalar
+```
+
+Acesse `http://IP_DA_BOX:8080`. A página **não pede senha**: não libere a porta 8080 no roteador.
+
+## 13. Reservar o IP no roteador
+
+Na box, anote o endereço do roteador (depois de `via`) e o MAC (depois de `link/ether`):
+
+```bash
+ip route | grep default
+ip link show end0
+```
+
+No roteador, procure **Reserva de endereço**, *DHCP reservation* ou **Ligação DHCP** (nome no ZTE ZXHN H199A, em Rede local > LAN) e associe o MAC ao IP da box.
+
 ## Case (planejada)
 
 Ainda não construída. Pontos a considerar:
 
-- **Ventilação:** a box marcou 65 °C mesmo com pouco uso. Faça aberturas embaixo e em cima, e use dissipador no processador.
+- **Ventilação:** medimos 53 °C com a box parada e até 68 °C copiando arquivos, sem redução de velocidade por calor. Faça aberturas embaixo e em cima; um dissipador no processador é uma melhoria barata.
 - **Acessos:** HDMI, rede, energia, a porta USB do HD, a porta OTG e o botão reset.
 - **HD:** deixe separado da placa ou em compartimento próprio, para não somar calor, e bem apoiado, sem vibração.
 - **Material:** em impressão 3D, PETG suporta mais calor que PLA.
@@ -289,10 +330,12 @@ sudo netplan apply
 | Aviso de permissão em `lost+found` | Normal em `ext4`; não apague (o `veto files` esconde) |
 | Comando com barra vertical no teclado sem ajuste | `Shift` + `]` em teclado ABNT2 |
 
+**LED apagado ou parado:** a imagem genérica pode não acionar o LED desta placa, mesmo com tudo funcionando. Use o painel para saber se a box está ligada.
+
 ## Segurança e limites
 
 - **Não é backup.** Um HD falha sem aviso: mantenha outra cópia.
-- A rede cabeada desta box é de 100 Mbit/s: espere cerca de 10 MB/s nas cópias, mesmo com um HD rápido.
+- A rede cabeada desta box é de 100 Mbit/s (limite de cerca de 10 MB/s). Pelo Tailscale, com a box ligada a um repetidor, medimos de 2,5 a 3,5 MB/s.
 - Não abra portas no roteador.
 - Use senhas fortes.
 - Estando fora, não use `sudo poweroff`: não há como religar.
