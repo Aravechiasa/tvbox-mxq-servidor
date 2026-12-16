@@ -256,7 +256,7 @@ Cobrem os pacotes do Debian. Os pacotes do Armbian e o Tailscale ficam de fora, 
 
 ## 12. Painel do servidor
 
-O arquivo [`painel.py`](painel.py) cria uma página, somente leitura, com temperatura, processador, memória, discos, serviços, rede e pacotes travados. No computador, dentro da pasta onde baixou o arquivo:
+O arquivo [`painel.py`](painel.py) cria uma página, somente leitura, com temperatura, processador, memória, discos, serviços, rede e pacotes travados. Também mostra, em tempo real, a **velocidade da conexão USB do HD** (480 Mbps é o normal), a leitura e a gravação do HD, a espera pelo disco, o tráfego de rede e o resultado da verificação feita na última partida (seção 14). Uma faixa vermelha no topo avisa quando o HD não está montado ou está em USB lento. O painel só lê contadores do sistema (`/proc` e `/sys`) e não mexe no HD. No computador, dentro da pasta onde baixou o arquivo:
 
 ```powershell
 scp painel.py SEU_USUARIO@IP_DA_BOX:
@@ -280,6 +280,37 @@ ip link show end0
 ```
 
 No roteador, procure **Reserva de endereço**, *DHCP reservation* ou **Ligação DHCP** (nome no ZTE ZXHN H199A, em Rede local > LAN) e associe o MAC ao IP da box.
+
+## 14. Verificar o HD a cada partida
+
+O script [`verifica-usb.sh`](verifica-usb.sh) espera o HD ser montado e registra, em `/var/lib/verifica-usb.log`, a velocidade USB, erros `-71` e a temperatura. O painel mostra a última linha.
+
+```bash
+sudo cp verifica-usb.sh /usr/local/bin/verifica-usb.sh
+sudo chmod +x /usr/local/bin/verifica-usb.sh
+sudo tee /etc/systemd/system/verifica-usb.service >/dev/null <<'EOF2'
+[Unit]
+Description=Verifica o HD USB na partida
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/verifica-usb.sh
+
+[Install]
+WantedBy=multi-user.target
+EOF2
+sudo systemctl daemon-reload
+sudo systemctl enable verifica-usb
+```
+
+Para o Samba só iniciar com o HD montado (evita gravar na memória interna se o HD faltar):
+
+```bash
+sudo mkdir -p /etc/systemd/system/smbd.service.d
+printf '[Unit]\nRequiresMountsFor=/srv/arquivos\n' | sudo tee /etc/systemd/system/smbd.service.d/montagem.conf
+sudo systemctl daemon-reload
+```
 
 ## Case (planejada)
 
@@ -329,6 +360,17 @@ sudo netplan apply
 | `systemctl` não reconhecido | O comando foi digitado no Windows; conecte por SSH antes |
 | Aviso de permissão em `lost+found` | Normal em `ext4`; não apague (o `veto files` esconde) |
 | Comando com barra vertical no teclado sem ajuste | `Shift` + `]` em teclado ABNT2 |
+
+**Cópia lenta (cerca de 1 MB/s) ou HD travando:** confira a velocidade USB do HD (o painel mostra) ou, na box:
+
+```bash
+cat /sys/bus/usb/devices/*/speed
+sudo dmesg | grep -i "error -71"
+```
+
+Se aparecer `12` para o HD (em vez de `480`) ou erros `-71`, troque o cabo (curto e de boa qualidade) e a porta USB, e reinicie. Em nossos testes, isso fez a cópia sair de 1 MB/s para 3 MB/s pelo Tailscale.
+
+**Depois de desligar de forma errada, a montagem demora:** o `fsck` do HD de 1 TB pode levar vários minutos na partida e a pasta só aparece depois. É normal; aguarde. Por isso não reinicie a box durante uma cópia: o arquivo incompleto pode ser removido na verificação.
 
 **LED apagado ou parado:** a imagem genérica pode não acionar o LED desta placa, mesmo com tudo funcionando. Use o painel para saber se a box está ligada.
 

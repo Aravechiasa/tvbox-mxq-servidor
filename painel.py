@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Painel somente leitura do servidor. Instalar: sudo python3 painel.py --instalar"""
+"""Painel somente leitura do servidor. Instalar: sudo python3 painel.py --instalar
+
+Lê só contadores do sistema (/proc e /sys): não acessa o HD nem interfere nas cópias.
+"""
 import html
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -11,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORTA = 8080
 PASTA = "/srv/arquivos"
+REGISTRO = "/var/lib/verifica-usb.log"
 DESTINO = "/usr/local/bin/painel.py"
 UNIDADE = "/etc/systemd/system/painel.service"
 SERVICOS = [("smbd", "Compartilhamento (Samba)"), ("tailscaled", "Tailscale"),
@@ -32,22 +37,16 @@ def rodar(*cmd):
         return ""
 
 
-def uso_cpu():
-    def amostra():
-        v = [int(x) for x in ler("/proc/stat").split("\n")[0].split()[1:9]]
-        return sum(v), v[3] + v[4]
-    t1, p1 = amostra()
-    time.sleep(0.5)
-    t2, p2 = amostra()
-    return 100 * (1 - (p2 - p1) / (t2 - t1)) if t2 > t1 else 0
-
-
 def tamanho(b):
     for u in ("B", "KB", "MB", "GB"):
         if b < 1024:
             return f"{b:.1f} {u}".replace(".", ",")
         b /= 1024
     return f"{b:.1f} TB".replace(".", ",")
+
+
+def taxa(b):
+    return f"{b / 1048576:.1f} MB/s".replace(".", ",")
 
 
 def memoria():
@@ -64,9 +63,13 @@ def barra(pct):
 
 
 def disco(caminho):
-    d = shutil.disk_usage(caminho)
+    try:
+        d = shutil.disk_usage(caminho)
+    except OSError:
+        return "sem leitura"
     pct = 100 * d.used / max(d.used + d.free, 1)
-    return f"{tamanho(d.used)} usados, {tamanho(d.free)} livres de {tamanho(d.total)} ({str(round(pct, 1)).replace(chr(46), chr(44))}% usado)" + barra(pct)
+    return (f"{tamanho(d.used)} usados, {tamanho(d.free)} livres de {tamanho(d.total)} "
+            f"({str(round(pct, 1)).replace('.', ',')}% usado)" + barra(pct))
 
 
 def cartao(titulo, linhas):
@@ -74,19 +77,115 @@ def cartao(titulo, linhas):
     return f"<section><h2>{titulo}</h2><table>{corpo}</table></section>"
 
 
+# ---------- disco, USB e rede ----------
+
+def dispositivo_montado(pasta):
+    for linha in ler("/proc/mounts").splitlines():
+        p = linha.split()
+        if len(p) > 1 and p[1] == pasta:
+            return p[0]
+    return None
+
+
+def nome_base(dispositivo):
+    nome = os.path.basename(dispositivo)
+    for padrao in (r"^(sd[a-z]+)\d+$", r"^(mmcblk\d+)p\d+$", r"^(nvme\d+n\d+)p\d+$"):
+        m = re.match(padrao, nome)
+        if m:
+            return m.group(1)
+    return nome
+
+
+def velocidade_usb(nome):
+    """Velocidade (Mbps) da conexão USB do disco: 480 = normal, 12 = lenta."""
+    caminho = os.path.realpath("/sys/block/" + nome)
+    if "/usb" not in caminho:
+        return None
+    while caminho not in ("", "/"):
+        arq = os.path.join(caminho, "speed")
+        if os.path.isfile(arq):
+            valor = ler(arq)
+            return int(valor) if valor.isdigit() else None
+        caminho = os.path.dirname(caminho)
+    return None
+
+
+def stat_disco(nome):
+    for linha in ler("/proc/diskstats").splitlines():
+        p = linha.split()
+        if len(p) > 9 and p[2] == nome:
+            return int(p[5]) * 512, int(p[9]) * 512  # bytes lidos, gravados
+    return None
+
+
+def interface_padrao():
+    for linha in ler("/proc/net/route").splitlines()[1:]:
+        p = linha.split()
+        if len(p) > 1 and p[1] == "00000000":
+            return p[0]
+    return None
+
+
+def stat_rede(nome):
+    for linha in ler("/proc/net/dev").splitlines()[2:]:
+        if ":" in linha:
+            n, resto = linha.split(":", 1)
+            if n.strip() == nome:
+                c = resto.split()
+                return int(c[0]), int(c[8])  # bytes recebidos, enviados
+    return None
+
+
+def instantaneo(nome_disco, iface):
+    cpu = [int(x) for x in ler("/proc/stat").split("\n")[0].split()[1:9]]
+    return (time.monotonic(), cpu,
+            stat_disco(nome_disco) if nome_disco else None,
+            stat_rede(iface) if iface else None)
+
+
+def amostrar(nome_disco, iface):
+    """Mede por 1 segundo: processador, espera pelo disco, vazão do disco e da rede."""
+    a = instantaneo(nome_disco, iface)
+    time.sleep(1.0)
+    b = instantaneo(nome_disco, iface)
+    dt = max(b[0] - a[0], 0.001)
+    total = sum(b[1]) - sum(a[1])
+    ocioso = (b[1][3] + b[1][4]) - (a[1][3] + a[1][4])
+    r = {"cpu": 100 * (1 - ocioso / total) if total > 0 else 0,
+         "io": 100 * (b[1][4] - a[1][4]) / total if total > 0 else 0,
+         "leitura": None, "escrita": None, "rx": None, "tx": None}
+    if a[2] and b[2]:
+        r["leitura"], r["escrita"] = (b[2][0] - a[2][0]) / dt, (b[2][1] - a[2][1]) / dt
+    if a[3] and b[3]:
+        r["rx"], r["tx"] = (b[3][0] - a[3][0]) / dt, (b[3][1] - a[3][1]) / dt
+    return r
+
+
 def pagina():
     e = html.escape
     temp = ler("/sys/class/thermal/thermal_zone0/temp")
     freq = ler("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq")
     protecao = ler("/sys/class/thermal/cooling_device0/cur_state")
-    seg = int(float(ler("/proc/uptime").split()[0]))
+    seg = int(float(ler("/proc/uptime").split()[0] or 0))
     sistema = dict(l.split("=", 1) for l in ler("/etc/os-release").splitlines() if "=" in l)
     mem = memoria()
     ram = 100 * (1 - mem["MemAvailable"] / mem["MemTotal"])
-    cpu = uso_cpu()
+
+    dispositivo = dispositivo_montado(PASTA)
+    nome_disco = nome_base(dispositivo) if dispositivo and dispositivo.startswith("/dev/") else None
+    iface = interface_padrao()
+    m = amostrar(nome_disco, iface)
+    vel_usb = velocidade_usb(nome_disco) if nome_disco else None
+
+    avisos = []
+    if dispositivo is None:
+        avisos.append("HD não montado: arquivos copiados agora NÃO vão para o HD.")
+    if vel_usb is not None and vel_usb != 480:
+        avisos.append(f"HD em USB lento ({vel_usb} Mbps; o normal é 480). Veja o cabo e a porta.")
+    faixa = "".join(f'<div class="aviso">{e(a)}</div>' for a in avisos)
 
     agora = [("Temperatura", f"{int(temp) / 1000:.0f} °C" if temp else "sem leitura"),
-             ("Uso do processador", f"{cpu:.0f}%" + barra(cpu)),
+             ("Uso do processador", f"{m['cpu']:.0f}%" + barra(m["cpu"])),
              ("Frequência", f"{int(freq) // 1000} MHz" if freq else "sem leitura"),
              ("Carga (1, 5, 15 min)", e(" / ".join(ler("/proc/loadavg").split()[:3]))),
              ("Proteção térmica", "sem leitura" if not protecao else
@@ -98,11 +197,34 @@ def pagina():
         usado = mem["SwapTotal"] - mem["SwapFree"]
         mem_linhas.append(("Swap", f"{tamanho(usado)} de {tamanho(mem['SwapTotal'])}"))
 
-    if os.path.ismount(PASTA):
-        arquivos = disco(PASTA)
-    else:
-        arquivos = '<b class="ruim">DISCO NÃO MONTADO</b>'
+    arquivos = disco(PASTA) if dispositivo else '<b class="ruim">DISCO NÃO MONTADO</b>'
     discos = [("Arquivos", arquivos), ("Memória interna", disco("/"))]
+
+    def ou(valor, f):
+        return f(valor) if valor is not None else "sem leitura"
+
+    if vel_usb is None:
+        usb = "sem leitura"
+    elif vel_usb == 480:
+        usb = '<b class="bom">480 Mbps (normal)</b>'
+    else:
+        usb = f'<b class="ruim">{vel_usb} Mbps (lento)</b>'
+    io = m["io"]
+    atividade = [("Conexão USB do HD", usb),
+                 ("Leitura do HD", ou(m["leitura"], taxa)),
+                 ("Gravação no HD", ou(m["escrita"], taxa)),
+                 ("Espera pelo disco", f"{io:.0f}%" + barra(io)),
+                 (f"Rede recebida ({e(iface or '?')})", ou(m["rx"], taxa)),
+                 ("Rede enviada", ou(m["tx"], taxa))]
+
+    ultima = ler(REGISTRO).splitlines()
+    if ultima:
+        texto = e(ultima[-1])
+        ruim = "LENTO" in ultima[-1] or "NAO MONTADO" in ultima[-1]
+        partida = f'<b class="ruim">{texto}</b>' if ruim else texto
+    else:
+        partida = "sem registro"
+    registro = [("Verificação do HD na partida", partida)]
 
     ips = []
     for linha in rodar("ip", "-4", "-o", "addr", "show").splitlines():
@@ -133,9 +255,11 @@ section{{border:1px solid #8886;border-radius:10px;padding:0 14px 10px}}h2{{font
 table{{width:100%;border-collapse:collapse}}th,td{{text-align:left;vertical-align:top;padding:5px 0;font-size:.92rem}}
 th{{font-weight:500;opacity:.7;padding-right:10px;width:42%}}.b{{height:6px;background:#8884;border-radius:3px;margin-top:4px}}
 .b i{{display:block;height:6px;border-radius:3px}}.bom{{color:#2e9e5b}}.ruim{{color:#d64545}}small{{opacity:.6}}
-</style></head><body><h1>Painel do servidor</h1><main>
-{cartao("Agora", agora)}{cartao("Armazenamento", discos)}{cartao("Memória", mem_linhas)}
-{cartao("Serviços", servicos)}{cartao("Rede", ips)}{cartao("Sistema", info)}
+.aviso{{background:#d64545;color:#fff;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-weight:600}}
+</style></head><body><h1>Painel do servidor</h1>{faixa}<main>
+{cartao("Agora", agora)}{cartao("Armazenamento", discos)}{cartao("Disco e rede (agora)", atividade)}
+{cartao("Memória", mem_linhas)}{cartao("Serviços", servicos)}{cartao("Última partida", registro)}
+{cartao("Rede", ips)}{cartao("Sistema", info)}
 </main><p><small>Atualizado às {time.strftime("%H:%M:%S")}. A página se atualiza a cada 15 segundos.</small></p></body></html>"""
 
 
