@@ -312,9 +312,28 @@ printf '[Unit]\nRequiresMountsFor=/srv/arquivos\n' | sudo tee /etc/systemd/syste
 sudo systemctl daemon-reload
 ```
 
+## Montagem com ventoinha (exemplo real)
+
+Fotos da montagem usada neste projeto: a placa dentro da caixa original, com abertura na tampa, ventoinha de computador por cima, interruptor e um conversor de tensão (*step-down*) que reduz a tensão de uma fonte única para os 5 V da placa. A etiqueta com o MAC da placa foi coberta nas fotos.
+
+| | |
+|---|---|
+| ![Montagem pronta: box com ventoinha em cima, HD ao lado](fotos/montagem-pronta.jpg) | ![Placa da box por dentro](fotos/placa-por-dentro.jpg) |
+| Montagem pronta, com ventoinha e HD externo | Placa da box por dentro |
+| ![Caixa aberta com conversor de tensão e ventoinha](fotos/caixa-aberta-conversor.jpg) | ![Abertura da ventoinha e conversor de tensão](fotos/ventoinha-e-conversor.jpg) |
+| Caixa aberta: entrada de energia, conversor e ventoinha | Abertura feita na tampa para a ventoinha |
+
+**Cuidados com essa montagem** (ela mexe na alimentação da placa):
+
+- Ajuste o conversor para **5,0 V com um multímetro antes de ligá-lo à placa**; tensão alta queima a box.
+- Use um conversor de pelo menos 3 A e confira a polaridade dos fios.
+- Ligue **uma única fonte** por vez: nunca a original e o conversor juntos.
+- Um capacitor de 470 a 1000 µF e um fusível na entrada ajudam na segurança.
+- A ventoinha deve ser da mesma tensão da fonte (por exemplo, 12 V ligada direto na fonte de 12 V, e não nos 5 V da placa).
+
 ## Case (planejada)
 
-Ainda não construída. Pontos a considerar:
+Pontos a considerar para uma caixa definitiva:
 
 - **Ventilação:** medimos 53 °C com a box parada e até 68 °C copiando arquivos, sem redução de velocidade por calor. Faça aberturas embaixo e em cima; um dissipador no processador é uma melhoria barata.
 - **Acessos:** HDMI, rede, energia, a porta USB do HD, a porta OTG e o botão reset.
