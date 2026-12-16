@@ -329,7 +329,7 @@ Fotos da montagem usada neste projeto: a placa dentro da caixa original, com abe
 - Use um conversor de pelo menos 3 A e confira a polaridade dos fios.
 - Ligue **uma única fonte** por vez: nunca a original e o conversor juntos.
 - Um capacitor de 470 a 1000 µF e um fusível na entrada ajudam na segurança.
-- A ventoinha deve ser ligada na tensão correta para ela: uma de 12 V não gira direito nos 5 V da placa.
+- A ventoinha de 12 V fica ligada na entrada de 12 V, junto com a entrada do conversor, e não nos 5 V da placa (onde não giraria direito).
 - Com o interruptor, desligue a box só quando não houver cópia em andamento; cortar a energia com o HD em uso pode corromper os dados.
 
 ## Case (planejada)
