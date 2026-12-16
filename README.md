@@ -323,6 +323,8 @@ Fotos da montagem usada neste projeto: a placa dentro da caixa original, com abe
 | ![Caixa aberta com conversor de tensão e ventoinha](fotos/caixa-aberta-conversor.jpg) | ![Abertura da ventoinha e conversor de tensão](fotos/ventoinha-e-conversor.jpg) |
 | Caixa aberta: entrada de energia, conversor e ventoinha | Abertura feita na tampa para a ventoinha |
 
+**Resultado medido (cópia de arquivo grande, caixa fechada):** de 46 a 47 °C com a ventoinha, contra 69 a 71 °C sem ela e cerca de 55 °C com a caixa aberta. A proteção térmica não foi acionada e a cópia ficou em cerca de 4 MB/s.
+
 **Cuidados com essa montagem** (ela mexe na alimentação da placa):
 
 - Ajuste o conversor para **5,0 V com um multímetro antes de ligá-lo à placa**; tensão alta queima a box.
@@ -397,7 +399,7 @@ Se aparecer `12` para o HD (em vez de `480`) ou erros `-71`, troque o cabo (curt
 ## Segurança e limites
 
 - **Não é backup.** Um HD falha sem aviso: mantenha outra cópia.
-- A rede cabeada desta box é de 100 Mbit/s (limite de cerca de 10 MB/s). Pelo Tailscale, com a box ligada a um repetidor, medimos de 2,5 a 3,5 MB/s.
+- A rede cabeada desta box é de 100 Mbit/s (limite de cerca de 10 MB/s). Pelo Tailscale, com a box ligada a um repetidor, medimos de 2,5 a 4 MB/s.
 - Não abra portas no roteador.
 - Use senhas fortes.
 - Estando fora, não use `sudo poweroff`: não há como religar.
