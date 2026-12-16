@@ -314,7 +314,7 @@ sudo systemctl daemon-reload
 
 ## Montagem com ventoinha (exemplo real)
 
-Fotos da montagem usada neste projeto: a placa dentro da caixa original, com abertura na tampa, ventoinha de computador por cima, interruptor e um conversor de tensão (*step-down*) que reduz a tensão de uma fonte única para os 5 V da placa. A etiqueta com o MAC da placa foi coberta nas fotos.
+Fotos da montagem usada neste projeto: a placa dentro da caixa original, com abertura na tampa, ventoinha de computador por cima e um interruptor que liga e desliga todo o sistema. Uma fonte de **12 V, 3 A** é ligada na entrada de um conversor de tensão (*step-down*), que reduz para os 5 V da placa. A etiqueta com o MAC da placa foi coberta nas fotos.
 
 | | |
 |---|---|
@@ -329,7 +329,8 @@ Fotos da montagem usada neste projeto: a placa dentro da caixa original, com abe
 - Use um conversor de pelo menos 3 A e confira a polaridade dos fios.
 - Ligue **uma única fonte** por vez: nunca a original e o conversor juntos.
 - Um capacitor de 470 a 1000 µF e um fusível na entrada ajudam na segurança.
-- A ventoinha deve ser da mesma tensão da fonte (por exemplo, 12 V ligada direto na fonte de 12 V, e não nos 5 V da placa).
+- A ventoinha deve ser ligada na tensão correta para ela: uma de 12 V não gira direito nos 5 V da placa.
+- Com o interruptor, desligue a box só quando não houver cópia em andamento; cortar a energia com o HD em uso pode corromper os dados.
 
 ## Case (planejada)
 
