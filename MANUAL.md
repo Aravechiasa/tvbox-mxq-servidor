@@ -1,5 +1,6 @@
 # Manual de instalação: servidor de arquivos com TV box
 
+
 ## 1. Acessar o HD no computador e no celular
 
 O HD aparece como uma pasta de rede chamada `arquivos`, aberta com o protocolo SMB, que Windows, Mac, Linux, Android e iPhone já entendem. Esta parte vale depois que a box estiver pronta (seções 2 a 6); ela vem primeiro porque é o uso do dia a dia.
@@ -536,3 +537,54 @@ O HD pode não ter sido montado. Confira `findmnt /srv/arquivos` e a faixa verme
 - Proteger o SSH com chave em vez de senha.
 - Segunda cópia automática dos arquivos importantes em outro serviço.
 - Caixa definitiva para a box e o HD, com ventilação.
+
+## 12. Comandos do PowerShell
+
+Há dois lugares para digitar comandos, e misturá-los é o erro mais comum. Olhe o início da linha:
+
+| Janela | Início da linha | Para que serve |
+| --- | --- | --- |
+| **Computador** | `PS C:\Users\...>` | Enviar e baixar arquivos, testar a rede, mapear a unidade |
+| **Dentro da box** | `SEU_USUARIO@rk322x-box:~$` | Comandos `sudo`, `systemctl`, `findmnt`, `apt` e o painel |
+
+O `sudo` e o `systemctl` só funcionam dentro da box. Troque `SEU_USUARIO` e `IP_DA_BOX` pelos seus dados; de fora de casa, use o IP `100.x.y.z` do Tailscale.
+
+### No computador (PS C:\\Users...>)
+
+| O que fazer | Comando |
+| --- | --- |
+| Testar se a box responde | `ping IP_DA_BOX` |
+| Testar se o compartilhamento está acessível | `Test-NetConnection IP_DA_BOX -Port 445` |
+| Entrar na box | `ssh SEU_USUARIO@IP_DA_BOX` |
+| Enviar um arquivo para a pasta do HD | `scp "$HOME\Downloads\arquivo.pdf" SEU_USUARIO@IP_DA_BOX:/srv/arquivos/` |
+| Enviar uma pasta inteira | `scp -r "$HOME\Downloads\minha-pasta" SEU_USUARIO@IP_DA_BOX:/srv/arquivos/` |
+| Baixar um arquivo do HD | `scp SEU_USUARIO@IP_DA_BOX:/srv/arquivos/arquivo.pdf "$HOME\Downloads"` |
+| Enviar o painel para a box | `scp "$HOME\Downloads\tvbox\painel.py" SEU_USUARIO@IP_DA_BOX:painel.py` |
+| Mapear a unidade Z: (pede a senha do Samba) | `net use Z: \\IP_DA_BOX\arquivos /user:SEU_USUARIO /persistent:yes` |
+| Desfazer a unidade Z: | `net use Z: /delete` |
+| Abrir a pasta no Explorador | `explorer \\IP_DA_BOX\arquivos` |
+| Ver o Tailscale do computador | `tailscale status` |
+
+Na primeira conexão por `ssh` ou `scp`, o PowerShell pergunta se confia no servidor: digite `yes` e tecle Enter. A senha pedida é a da conta da box, e ela não aparece enquanto você digita.
+
+Para copiar arquivos grandes, prefira o Explorador na pasta de rede (seção 1), que mostra a barra de progresso e a velocidade.
+
+### Dentro da box (SEU\_USUARIO@rk322x-box:\~$)
+
+| O que fazer | Comando |
+| --- | --- |
+| Sair da box e voltar ao computador | `exit` |
+| Ver se o HD está montado | `findmnt /srv/arquivos` |
+| Ver o espaço livre do HD | `df -h /srv/arquivos` |
+| Ver a temperatura | `armbianmonitor -m` (Ctrl+C para sair) |
+| Ver se os serviços estão ativos | `systemctl is-active tailscaled smbd ssh` |
+| Ver a velocidade USB do HD | `cat /sys/bus/usb/devices/*/speed` |
+| Ver o IP da box | `ip a` |
+| Ver o IP do Tailscale | `tailscale ip -4` |
+| Ver a última verificação do HD na partida | `tail -n 3 /var/lib/verifica-usb.log` |
+| Reiniciar o Samba | `sudo systemctl restart smbd` |
+| Instalar ou atualizar o painel | `sudo python3 painel.py --instalar` |
+| Reiniciar a box | `sudo reboot` |
+| Desligar a box (**só em casa**) | `sudo poweroff` |
+
+Se a janela da box foi fechada, abra uma nova janela do PowerShell no computador e entre de novo com `ssh SEU_USUARIO@IP_DA_BOX`.
