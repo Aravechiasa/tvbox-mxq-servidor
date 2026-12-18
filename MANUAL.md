@@ -45,6 +45,10 @@ O Android não traz um acesso SMB nativo no gerenciador de arquivos. Instale um 
 
 Os nomes das opções mudam de um aplicativo para outro, mas os quatro dados pedidos são sempre esses.
 
+**CX Explorer (testado neste projeto):** na aba **Rede**, adicione uma conexão **SMB** e preencha *Host* (`IP_DA_BOX`, ou o IP do Tailscale fora de casa), *Nome de usuário* e *Senha* (a do Samba), com **Anônimo desmarcado**. Toque em **OK** e abra a pasta `arquivos`. O campo **Mais** guarda a pasta compartilhada e a porta (445). Outros aplicativos gratuitos com SMB: Material Files (código aberto) e X-plore File Manager.
+
+**Fora de casa, instale também o aplicativo Tailscale no celular**, entre com a mesma conta da box e deixe-o conectado. Sem ele, o IP `100.x.y.z` não existe para o aparelho e a conexão dá “tempo esgotado”.
+
 ### No iPhone ou iPad
 
 O aplicativo **Arquivos**, que já vem no aparelho, faz a conexão:
@@ -314,6 +318,25 @@ O `smbpasswd` pede a senha que você usará para abrir a pasta no computador e n
 
 Teste no Windows digitando no Explorador `\\IP_DA_BOX\arquivos` (passo a passo na seção 1).
 
+### Esconder a pasta pessoal do usuário
+
+Por padrão, o Samba também publica a pasta pessoal de cada usuário (seu próprio nome), que fica na memória interna de 7 GB e não no HD. Isso confunde nos aplicativos de celular e convida a gravar no lugar errado. Para deixar só a pasta `arquivos`, comente a seção `[homes]`, com backup e conferindo antes de aplicar:
+
+```bash
+sudo cp /etc/samba/smb.conf /etc/samba/smb.conf.bak
+sudo awk '/^\[homes\]/{h=1;print ";" $0;next} /^\[/{h=0} h&&NF&&!/^[[:space:]]*[;#]/{print ";" $0;next} {print}' /etc/samba/smb.conf | sudo tee /etc/samba/smb.conf.new >/dev/null
+testparm -s /etc/samba/smb.conf.new 2>/dev/null | grep -E "^\["
+```
+
+O resultado deve listar `[global]` e `[arquivos]`, sem `[homes]`. Se `[arquivos]` não aparecer, pare. Se estiver certo:
+
+```bash
+sudo cp /etc/samba/smb.conf.new /etc/samba/smb.conf
+sudo systemctl restart smbd
+```
+
+Para desfazer: `sudo cp /etc/samba/smb.conf.bak /etc/samba/smb.conf` e `sudo systemctl restart smbd`.
+
 ### Samba só com o HD montado
 
 Se a box iniciar sem o HD, o Samba poderia gravar arquivos na memória interna sem aviso. Para impedir, faça o Samba depender da montagem:
@@ -520,6 +543,14 @@ A imagem genérica pode não acionar o LED desta placa, mesmo com tudo funcionan
 ### O Samba mostra a pasta vazia depois de reiniciar
 
 O HD pode não ter sido montado. Confira `findmnt /srv/arquivos` e a faixa vermelha do painel; se estiver vazio, aguarde o fim do `fsck` ou reinicie com o HD conectado antes de ligar a box.
+
+### Aparece uma pasta com o nome do usuário, mas não o HD
+
+É a pasta pessoal da box (memória interna), não o HD. Abra a pasta `arquivos` ou esconda a pessoal (seção 6).
+
+### Tempo esgotado no celular ou no computador, fora de casa
+
+O Tailscale não está conectado no aparelho, ou a box está sem rede. Confira o aplicativo Tailscale e, no computador, `tailscale status`. Se a box também não responde, confira a energia e o cabo de rede. Ligue a box direto ao roteador: um repetidor no caminho pode cair e deixar a box fora da rede.
 
 ## 11. Segurança e limites
 
