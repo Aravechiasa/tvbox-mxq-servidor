@@ -2,6 +2,8 @@
 
 Como transformar uma TV box MXQ Pro 5G (Rockchip RK3229) em um pequeno servidor de arquivos com Linux, acessível de casa e de fora, sem abrir portas no roteador.
 
+> **Manual completo:** veja o [MANUAL.md](MANUAL.md), com o passo a passo de instalação e como acessar o HD no computador e no celular.
+
 > **Aviso:** este procedimento **apaga o Android da box, sem backup**, e pode inutilizar o aparelho. Faça por sua conta e risco.
 
 ## Por que fazer
