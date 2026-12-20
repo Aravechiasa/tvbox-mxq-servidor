@@ -325,7 +325,7 @@ Fotos da montagem usada neste projeto: a placa dentro da caixa original, com abe
 | ![Caixa aberta com conversor de tensão e ventoinha](fotos/caixa-aberta-conversor.jpg) | ![Abertura da ventoinha e conversor de tensão](fotos/ventoinha-e-conversor.jpg) |
 | Caixa aberta: entrada de energia, conversor e ventoinha | Abertura feita na tampa para a ventoinha |
 
-**Resultado medido (cópia de arquivo grande, caixa fechada):** de 46 a 47 °C com a ventoinha, contra 69 a 71 °C sem ela e cerca de 55 °C com a caixa aberta. A proteção térmica não foi acionada e a cópia ficou em cerca de 4 MB/s.
+**Resultado medido (cópia de arquivo grande, caixa fechada):** de 46 a 47 °C com a ventoinha, contra 69 a 71 °C sem ela e cerca de 55 °C com a caixa aberta. A proteção térmica não foi acionada e a cópia ficou em cerca de 4 MB/s. Com a rotação da ventoinha reduzida para diminuir o ruído, a placa ficou em cerca de 51 °C em repouso e chegou a 57 °C no pico de uma cópia grande.
 
 **Cuidados com essa montagem** (ela mexe na alimentação da placa):
 

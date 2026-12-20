@@ -487,7 +487,7 @@ Fechada na caixa e sem ventilação, a placa chegou a 69 a 71 °C. Com uma vento
 | Caixa aberta, copiando arquivo | cerca de 55 °C |
 | Caixa fechada, com ventoinha, copiando arquivo | 46 a 47 °C |
 
-Nos três casos a proteção térmica não foi acionada. Com a ventoinha, a cópia ficou em cerca de 4 MB/s.
+Nos três casos a proteção térmica não foi acionada. Com a ventoinha, a cópia ficou em cerca de 4 MB/s. Depois de reduzir a rotação da ventoinha para diminuir o ruído, a placa ficou em cerca de 51 °C em repouso e chegou a 57 °C no pico de uma cópia grande, ainda sem acionar a proteção térmica. Se o pico passar de uns 65 °C, aumente um pouco a rotação.
 
 ### Como foi montado
 
