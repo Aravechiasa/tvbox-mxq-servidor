@@ -1,6 +1,8 @@
 # Manual de instalação: servidor de arquivos com TV box
 
 
+> **Leia antes de começar: a box pode parar de funcionar e não ter volta.** Este procedimento **apaga o Android de fábrica, sem backup**, e não dá para restaurar o sistema original, porque a cópia dele não é feita aqui. Uma gravação errada, uma queda de energia durante a gravação ou um defeito na memória interna pode deixar a box sem iniciar. Em geral ainda dá para tentar regravar em modo MASKROM, mas isso não é garantido. Faça por sua conta e risco, só com uma box que você aceite perder, e sem pressa.
+
 ## 1. Acessar o HD no computador e no celular
 
 O HD aparece como uma pasta de rede chamada `arquivos`, aberta com o protocolo SMB, que Windows, Mac, Linux, Android e iPhone já entendem. Esta parte vale depois que a box estiver pronta (seções 2 a 6); ela vem primeiro porque é o uso do dia a dia.
