@@ -38,6 +38,8 @@ Fora de casa, troque `IP_DA_BOX` pelo IP do Tailscale e mantenha o Tailscale lig
 
 ### No celular Android
 
+> **Antes de tudo, ligue o Tailscale no celular.** Fora de casa (e sempre que usar o IP `100.x.y.z`), sem ele a conexão dá “tempo esgotado”. Confira se o ícone de chave aparece na barra de notificações.
+
 O Android não traz um acesso SMB nativo no gerenciador de arquivos. Instale um aplicativo de arquivos com suporte a rede (SMB), como o CX Explorer ou o Solid Explorer, e configure assim:
 
 1. No aplicativo, procure a opção de **adicionar um local de rede** ou **SMB / Rede local**.
@@ -52,6 +54,8 @@ Os nomes das opções mudam de um aplicativo para outro, mas os quatro dados ped
 **Fora de casa, instale também o aplicativo Tailscale no celular**, entre com a mesma conta da box e deixe-o conectado. Sem ele, o IP `100.x.y.z` não existe para o aparelho e a conexão dá “tempo esgotado”.
 
 ### No iPhone ou iPad
+
+> **Antes de tudo, ligue o Tailscale no iPhone.** Fora de casa (e sempre que usar o IP `100.x.y.z`), sem ele a conexão dá “tempo esgotado”. Confira se o indicador de VPN aparece no topo da tela.
 
 O aplicativo **Arquivos**, que já vem no aparelho, faz a conexão:
 
