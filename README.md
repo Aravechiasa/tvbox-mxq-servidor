@@ -325,7 +325,7 @@ Fotos da montagem usada neste projeto: a placa dentro da caixa original, com abe
 | ![Caixa aberta com conversor de tensão e ventoinha](fotos/caixa-aberta-conversor.jpg) | ![Abertura da ventoinha e conversor de tensão](fotos/ventoinha-e-conversor.jpg) |
 | Caixa aberta: entrada de energia, conversor e ventoinha | Abertura feita na tampa para a ventoinha |
 
-**Resultado medido (cópia de arquivo grande, caixa fechada):** de 46 a 47 °C com a ventoinha, contra 69 a 71 °C sem ela e cerca de 55 °C com a caixa aberta. A proteção térmica não foi acionada e a cópia ficou em cerca de 4 MB/s. Com a rotação da ventoinha reduzida para diminuir o ruído, a placa ficou em cerca de 51 °C em repouso e chegou a 57 °C no pico de uma cópia grande.
+**Resultado medido (cópia de arquivo grande, caixa fechada):** de 46 a 47 °C com a ventoinha, contra 69 a 71 °C sem ela e cerca de 55 °C com a caixa aberta. A proteção térmica não foi acionada e a cópia ficou em cerca de 4 MB/s. Com a rotação da ventoinha reduzida para diminuir o ruído, a placa ficou em cerca de 51 °C em repouso e chegou a 57 °C no pico de uma cópia grande. Em outra cópia, com a box ligada direto ao roteador e num dia muito quente, o painel mostrou um pico de 60 °C, ainda sem acionar a proteção térmica.
 
 **Cuidados com essa montagem** (ela mexe na alimentação da placa):
 
@@ -401,7 +401,7 @@ Se aparecer `12` para o HD (em vez de `480`) ou erros `-71`, troque o cabo (curt
 ## Segurança e limites
 
 - **Não é backup.** Um HD falha sem aviso: mantenha outra cópia.
-- A rede cabeada desta box é de 100 Mbit/s (limite de cerca de 10 MB/s). Pelo Tailscale, com a box ligada a um repetidor, medimos de 2,5 a 4 MB/s.
+- A rede cabeada desta box é de 100 Mbit/s (limite de cerca de 10 MB/s). Pelo Tailscale, com a box ligada a um repetidor, medimos de 2,5 a 4 MB/s. Com a box ligada direto ao roteador, numa cópia de cerca de 3 GB pela rede local, a rede chegou a 10 MB/s, o limite da porta, com o HD em 480 Mbps e sem espera relevante pelo disco.
 - Não abra portas no roteador.
 - Use senhas fortes.
 - Estando fora, não use `sudo poweroff`: não há como religar.

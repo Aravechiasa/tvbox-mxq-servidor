@@ -489,7 +489,7 @@ Fechada na caixa e sem ventilação, a placa chegou a 69 a 71 °C. Com uma vento
 | Caixa aberta, copiando arquivo | cerca de 55 °C |
 | Caixa fechada, com ventoinha, copiando arquivo | 46 a 47 °C |
 
-Nos três casos a proteção térmica não foi acionada. Com a ventoinha, a cópia ficou em cerca de 4 MB/s. Depois de reduzir a rotação da ventoinha para diminuir o ruído, a placa ficou em cerca de 51 °C em repouso e chegou a 57 °C no pico de uma cópia grande, ainda sem acionar a proteção térmica. Se o pico passar de uns 65 °C, aumente um pouco a rotação.
+Nos três casos a proteção térmica não foi acionada. Com a ventoinha, a cópia ficou em cerca de 4 MB/s. Depois de reduzir a rotação da ventoinha para diminuir o ruído, a placa ficou em cerca de 51 °C em repouso e chegou a 57 °C no pico de uma cópia grande, ainda sem acionar a proteção térmica. Se o pico passar de uns 65 °C, aumente um pouco a rotação. Em outra cópia, com a box ligada direto ao roteador e num dia muito quente, o painel mostrou um pico de 60 °C, ainda sem acionar a proteção térmica.
 
 ### Como foi montado
 
@@ -557,7 +557,7 @@ O Tailscale não está conectado no aparelho, ou a box está sem rede. Confira o
 ## 11. Segurança e limites
 
 - **Não é backup.** Um HD falha sem aviso: mantenha uma segunda cópia dos arquivos importantes em outro lugar.
-- **Velocidade:** A rede cabeada desta box é de 100 Mbit/s, com limite de cerca de 10 MB/s. Pelo Tailscale, com a box ligada a um repetidor, medimos de 2,5 a 4 MB/s.
+- **Velocidade:** A rede cabeada desta box é de 100 Mbit/s, com limite de cerca de 10 MB/s. Pelo Tailscale, com a box ligada a um repetidor, medimos de 2,5 a 4 MB/s. Com a box ligada direto ao roteador, numa cópia de cerca de 3 GB pela rede local, a rede chegou a 10 MB/s, o limite da porta, com o HD em 480 Mbps e sem espera relevante pelo disco.
 - **Portas:** não abra portas no roteador. O acesso de fora é feito só pelo Tailscale, e o painel (porta 8080) não tem senha.
 - **Senhas:** use senhas fortes na box, no Samba e na conta do Tailscale (com verificação em duas etapas).
 - **Fora de casa:** não use `sudo poweroff`, `sudo tailscale down` nem `sudo tailscale logout`.
